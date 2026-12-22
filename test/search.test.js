@@ -63,6 +63,22 @@ test("search ignores case, word order, accents and punctuation", () => {
   assert.deepEqual(words("Kommo-o"), ["kommo", "o"]);
 });
 
+test("a misspelled name still finds the Pokémon", () => {
+  assert.equal(names("gyrados")[0], "Gyarados");
+  assert.equal(names("rayquazza")[0], "Rayquaza");
+  assert.equal(names("pikachoo")[0], "Pikachu");
+  assert.equal(names("bulbsaur")[0], "Bulbasaur");
+  assert.equal(names("chraizard")[0], "Charizard", "swapped letters are one typo");
+  assert.equal(names("mega gardevior")[0], "Mega Gardevoir");
+  assert.equal(names("garchmp")[0], "Garchomp");
+});
+
+test("typos are only forgiven when nothing matches as typed", () => {
+  assert.deepEqual(names("mew"), search(list, "mew").map((p) => p.name));
+  assert.ok(search(list, "mew").every((p) => p.joined.includes("mew")));
+  assert.deepEqual(names("xqz"), []);
+});
+
 test("nothing matches an empty or unknown query", () => {
   assert.deepEqual(names(""), []);
   assert.deepEqual(names(" - "), []);

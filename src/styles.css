@@ -228,15 +228,15 @@ button.slot span { opacity: 0.7; font-size: 20px; }
 
 /* ---------- results ---------- */
 
-.group { margin-bottom: 16px; }
+.group { margin-bottom: 10px; }
 
 .group h2 {
   display: flex;
   align-items: baseline;
   gap: 10px;
   font-size: 15px;
-  margin: 0 0 8px;
-  padding: 8px 12px;
+  margin: 0 0 6px;
+  padding: 4px 10px;
   border-radius: 8px;
   background: var(--panel);
   border-left: 4px solid var(--muted);
@@ -254,25 +254,26 @@ button.slot span { opacity: 0.7; font-size: 20px; }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(6, 1fr); } }
 
 .cell {
   background: var(--tc);
   color: var(--fg);
   border-radius: 8px;
-  padding: 12px 12px;
+  padding: 7px 10px;
   font-weight: 700;
+  justify-content: center;
   display: flex;
   flex-direction: column;
 }
 
 .cell small { font-weight: 500; opacity: 0.8; font-size: 12px; }
 
-.group.m-1 .cell { opacity: 0.75; padding: 8px 12px; }
+.group.m-1 .cell { opacity: 0.75; }
 
 /* ---------- footer ---------- */
 
