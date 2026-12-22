@@ -2,11 +2,12 @@
 // with these in the browser, and the build uses them to prerender the opening
 // view into index.html, so the first paint is complete before any script runs.
 import {
-  TYPES, COLORS, effectiveness, defendingMatchups, attackingMatchups, groupByMultiplier,
+  TYPES, COLORS, defendingMatchups, attackingMatchups, groupByMultiplier,
 } from "./types.js";
 
 /** The state the page opens in, and the one the build prerenders. */
-export const initialState = Object.freeze({ selected: Object.freeze([]), mode: "defending", view: "matchups" });
+// `pokemon` is the slug of the searched Pokémon whose types are selected, or "".
+export const initialState = Object.freeze({ selected: Object.freeze([]), mode: "defending", pokemon: "" });
 
 function textColorFor(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -74,32 +75,15 @@ export function matchupsHTML({ selected, mode }) {
     }</div></div>`).join("");
 }
 
-export function chartHTML({ selected, mode }) {
-  const head = TYPES.map((t) => {
-    const hl = mode === "defending" && selected.includes(t) ? " hl" : "";
-    return `<th scope="col" class="col${hl}"><button data-type="${t}" data-as="defending" title="${t} (defending)" style="${typeStyle(t)}">${t.slice(0, 3)}</button></th>`;
-  }).join("");
-
-  const body = TYPES.map((a) => {
-    const rowHl = mode === "attacking" && selected.includes(a);
-    const cells = TYPES.map((d) => {
-      const m = effectiveness(a, d);
-      const colHl = mode === "defending" && selected.includes(d);
-      return `<td class="c ${multClass(m)}${rowHl || colHl ? " hl" : ""}" title="${a} → ${d}: ×${m}">${m === 1 ? "" : formatMult(m)}</td>`;
-    }).join("");
-    return `<tr${rowHl ? ' class="hl"' : ""}><th scope="row"><button data-type="${a}" data-as="attacking" title="${a} (attacking)" style="${typeStyle(a)}">${a.slice(0, 3)}</button></th>${cells}</tr>`;
-  }).join("");
-
-  return `<p class="chart-legend"><span>Rows: attacking type</span><span>Columns: defending type</span><span class="key m-2">2</span> super <span class="key m-0_5">½</span> resisted <span class="key m-0">0</span> immune</p>`
-    + `<div class="table-scroll"><table class="chart"><thead><tr><th class="corner">ATK ↓ / DEF →</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+/** The search results, with the option at `active` highlighted. */
+export function optionsHTML(matches, active) {
+  return matches.map(({ name, types }, i) =>
+    `<li role="option" id="option-${i}" data-i="${i}" aria-selected="${i === active}"><span class="name">${name}</span>${
+      types.map((t) => `<span class="badge" style="${typeStyle(t)}">${t}</span>`).join("")
+    }</li>`).join("");
 }
 
-/**
- * Markup for the sections the state's view shows, keyed by element id.
- * Sections the view hides are left out: they keep their last markup.
- */
+/** Markup for the sections that depend on the state, keyed by element id. */
 export function sections(state) {
-  return state.view === "chart"
-    ? { slots: slotsHTML(state.selected), chart: chartHTML(state) }
-    : { slots: slotsHTML(state.selected), picker: pickerHTML(state.selected), matchups: matchupsHTML(state) };
+  return { slots: slotsHTML(state.selected), picker: pickerHTML(state.selected), matchups: matchupsHTML(state) };
 }

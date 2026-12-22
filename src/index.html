@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>Type Matchup</title>
-  <meta name="description" content="Pick one or two types and see how effective every type matchup is, attacking or defending." />
+  <meta name="description" content="Search any Pokémon or pick up to two types, and see every type matchup, attacking or defending." />
   <meta name="theme-color" content="#14161c" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="<!--icon-->" />
@@ -15,13 +15,15 @@
 <body>
   <header class="top">
     <h1>Type Matchup</h1>
-    <nav class="views" role="tablist" aria-label="View">
-      <button role="tab" data-view="matchups" aria-selected="true">Matchups</button>
-      <button role="tab" data-view="chart" aria-selected="false">Full chart</button>
-    </nav>
   </header>
 
   <main>
+    <div class="search">
+      <input id="search" type="search" role="combobox" aria-label="Search Pokémon" aria-autocomplete="list" aria-controls="options" aria-expanded="false" placeholder="Search Pokémon…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+      <ul class="options" id="options" role="listbox" aria-label="Pokémon" hidden></ul>
+      <p class="search-status" id="search-status" role="status"></p>
+    </div>
+
     <section class="selection" aria-label="Selected types">
       <div class="slots" id="slots"><!--slots--></div>
       <button class="clear" id="clear" type="button" hidden>Clear</button>
@@ -36,11 +38,10 @@
     <section class="picker" id="picker" aria-label="Pick types"><!--picker--></section>
 
     <section id="matchups" class="results" aria-live="polite"><!--matchups--></section>
-    <section id="chart" class="chart-wrap" hidden></section>
   </main>
 
   <footer class="foot">
-    Gen&nbsp;6+ type chart · Tap up to two types · Link updates as you pick, so you can share it.
+    Gen&nbsp;6+ type chart · Pokémon data from Pokémon Showdown · Link updates as you pick, so you can share it.
   </footer>
 
   <!--script-->
