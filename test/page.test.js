@@ -36,6 +36,6 @@ test("the opening view is prerendered exactly as the app renders it", () => {
   assert.equal(inner("hint", "p"), hintText(initialState));
   assert.match(html, /<button class="clear" id="clear" type="button" hidden>/);
   assert.match(html, /data-mode="defending" aria-checked="true"/);
-  assert.match(html, /data-view="matchups" aria-selected="true"/);
-  assert.match(html, /<section id="chart" class="chart-wrap" hidden><\/section>/);
+  assert.match(html, /<input id="search" type="search" role="combobox"/);
+  assert.match(html, /<ul class="options" id="options" role="listbox" aria-label="Pokémon" hidden><\/ul>/);
 });

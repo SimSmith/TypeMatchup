@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { assets, page } from "./page.js";
+import { pokemonJSON } from "./pokemon.js";
 
 const port = Number(process.env.PORT) || 3000;
 const types = { ".ico": "image/x-icon", ".png": "image/png", ".webmanifest": "application/manifest+json" };
@@ -14,6 +15,8 @@ createServer(async (req, res) => {
     if (file === "" || file === "index.html") {
       const { html } = await page();
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(html);
+    } else if (file === "pokemon.json") {
+      res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(pokemonJSON());
     } else if (assets.includes(file)) {
       const body = await readFile(new URL(`../${file}`, import.meta.url));
       res.writeHead(200, { "content-type": types[extname(file)], "cache-control": "no-store" }).end(body);
