@@ -11,7 +11,7 @@
   --x05: #0e9fbf;
   --x025: #9873f5;
   --on-x025: #15171c;
-  --x0: #454b59;
+  --x0: #c4c8d1;
   --radius: 10px;
   color-scheme: dark;
 }
@@ -30,7 +30,7 @@
     --x05: #0891b2;
     --x025: #7c3aed;
     --on-x025: #ffffff;
-    --x0: #cdd1d9;
+    --x0: #4b5160;
     color-scheme: light;
   }
 }
@@ -267,7 +267,7 @@ button.slot span { opacity: 0.7; font-size: 20px; }
 .group.m-1 { --c: var(--muted); }
 .group.m-1 h2 { background: var(--panel); }
 .group.m-0 { --c: var(--x0); }
-.group.m-0 h2 { background: var(--c); }
+.group.m-0 h2 { background: var(--c); color: var(--panel); }
 .group.m-0 h2 .count { color: inherit; }
 .group.m-1 h2 .x, .group.m-0 h2 .x { background: none; color: inherit; }
 
