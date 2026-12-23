@@ -6,9 +6,11 @@
   --muted: #9aa1ae;
   --line: #323744;
   --accent: #ffffff;
-  --super: #ff5a5f;
-  --resist: #8f97a8;
-  --immune: #5b6170;
+  --x4: #d9303a;
+  --x2: #d98200;
+  --x05: #0e9fbf;
+  --x025: #9873f5;
+  --on-x025: #15171c;
   --radius: 10px;
   color-scheme: dark;
 }
@@ -22,9 +24,11 @@
     --muted: #5e6573;
     --line: #dde0e6;
     --accent: #15171c;
-    --super: #e0393e;
-    --resist: #7a8293;
-    --immune: #3c414d;
+    --x4: #c4161c;
+    --x2: #d97706;
+    --x05: #0891b2;
+    --x025: #7c3aed;
+    --on-x025: #ffffff;
     color-scheme: light;
   }
 }
@@ -238,19 +242,32 @@ button.slot span { opacity: 0.7; font-size: 20px; }
   margin: 0 0 6px;
   padding: 4px 10px;
   border-radius: 8px;
-  background: var(--panel);
-  border-left: 4px solid var(--muted);
+  background: color-mix(in srgb, var(--c) 18%, var(--panel));
+  border-left: 6px solid var(--c);
 }
 
-.group h2 .x { font-variant-numeric: tabular-nums; font-size: 18px; }
+.group h2 .x {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--c);
+  color: var(--on);
+}
 .group h2 .count { margin-left: auto; color: var(--muted); font-weight: 500; }
 
-.group.m-4 h2 { border-color: var(--super); color: var(--super); }
-.group.m-4 h2 { background: color-mix(in srgb, var(--super) 14%, var(--panel)); }
-.group.m-2 h2 { border-color: var(--super); }
-.group.m-2 h2 .x { color: var(--super); }
-.group.m-0_5 h2, .group.m-0_25 h2 { border-color: var(--resist); }
-.group.m-0 h2 { border-color: var(--immune); }
+/* One colour per multiplier: warm is super effective, cool is resisted. */
+.group.m-4 { --c: var(--x4); --on: #ffffff; }
+.group.m-2 { --c: var(--x2); --on: #15171c; }
+.group.m-0_5 { --c: var(--x05); --on: #15171c; }
+.group.m-0_25 { --c: var(--x025); --on: var(--on-x025); }
+/* Neutral stays plain, and no effect is inverted, so neither reads as the other. */
+.group.m-1 { --c: var(--muted); }
+.group.m-1 h2 { background: var(--panel); }
+.group.m-0 { --c: var(--text); }
+.group.m-0 h2 { background: var(--c); color: var(--panel); }
+.group.m-0 h2 .count { color: inherit; }
+.group.m-1 h2 .x, .group.m-0 h2 .x { background: none; color: inherit; }
 
 .grid {
   display: grid;
