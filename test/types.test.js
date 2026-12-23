@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   TYPES, effectiveness, effectivenessVs, defendingMatchups,
   attackingMatchups, groupByMultiplier,
-} from "../src/types.js";
+} from "../reference/types.js";
 
 const all = TYPES.flatMap((a) => TYPES.map((d) => effectiveness(a, d)));
 const count = (v) => all.filter((m) => m === v).length;

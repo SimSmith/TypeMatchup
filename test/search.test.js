@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { displayName, pokemonList } from "../scripts/pokemon.js";
-import { index, search, words } from "../src/search.js";
-import { TYPES } from "../src/types.js";
+import { index, search, words } from "../reference/search.js";
+import { TYPES } from "../reference/types.js";
 
 const rows = pokemonList();
 const list = index(rows);

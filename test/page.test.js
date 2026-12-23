@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { budget, page, sizes } from "../scripts/page.js";
-import { initialState, sections, hintText } from "../src/view.js";
+import { initialState, sections, hintText } from "../reference/view.js";
 
 const { html } = await page();
 

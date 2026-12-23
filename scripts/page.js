@@ -1,11 +1,12 @@
 // Assembles index.html as a single response: the shell, minified CSS, the SVG
-// favicon and the bundled app are all inlined, and the opening view is
-// prerendered, so the whole app arrives and paints in the first round trip.
+// favicon, the script and the app's WebAssembly module are all inlined, and the
+// opening view is prerendered, so the whole app arrives and paints in the first
+// round trip.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { build } from "esbuild";
-import { initialState, sections, hintText } from "../src/view.js";
+import { instantiate, moduleBytes } from "./wasm.js";
 
 const path = (file) => fileURLToPath(new URL(`../${file}`, import.meta.url));
 // color-mix() in the stylesheet already needs browsers at least this new.
@@ -40,30 +41,55 @@ function svgDataUrl(svg) {
   return `data:image/svg+xml,${min.replace(/"/g, "'").replace(/[%#&]/g, encodeURIComponent)}`;
 }
 
-export async function page() {
-  const [shell, icon, css, js] = await Promise.all([
+/** The sections of the opening view, rendered by the module itself. */
+async function prerender(bytes) {
+  const app = await instantiate(bytes);
+  const [slots, picker, matchups, hint] = [0, 1, 2, 3].map((i) => app.view(i));
+  return { slots, picker, matchups, hint: escapeText(hint) };
+}
+
+/** The script, bundled and minified, ready to inline. */
+export async function bundle(entry, { define = {}, plugins = [] } = {}) {
+  const js = await build({ entryPoints: [path(entry)], bundle: true, minify: true, write: false, target, format: "iife",
+    charset: "utf8", legalComments: "none", logLevel: "silent", define, plugins });
+  const app = js.outputFiles[0].text.trim();
+  if (/<\/script|<!--|<script/i.test(app)) throw new Error("The app script cannot be inlined.");
+  return app;
+}
+
+/** Fills the shell with the styles, the icon, a prerendered view and a script. */
+export async function assemble({ view, script }) {
+  const [shell, icon, css] = await Promise.all([
     readFile(path("src/index.html"), "utf8"),
     readFile(path("icons/icon.svg"), "utf8"),
     build({ entryPoints: [path("src/styles.css")], bundle: true, minify: true, write: false, target, logLevel: "silent" }),
-    build({ entryPoints: [path("src/app.js")], bundle: true, minify: true, write: false, target, format: "iife", charset: "utf8", legalComments: "none", logLevel: "silent" }),
   ]);
-  const style = css.outputFiles[0].text.trim(), app = js.outputFiles[0].text.trim();
+  const style = css.outputFiles[0].text.trim();
   if (/<\/style/i.test(style)) throw new Error("The stylesheet cannot be inlined.");
-  if (/<\/script|<!--|<script/i.test(app)) throw new Error("The app script cannot be inlined.");
   const parts = {
     icon: svgDataUrl(icon),
     styles: `<style>${style}</style>`,
-    ...sections(initialState),
-    hint: escapeText(hintText(initialState)),
+    ...view,
     // A classic script at the end of <body> runs as soon as it is parsed, so a
-    // shared link's selection renders before the first paint.
-    script: `<script>${app}</script>`,
+    // shared link's selection renders as soon as the page has arrived.
+    script: `<script>${script}</script>`,
   };
   const html = collapse(shell).replace(placeholder, (_, name) => {
     if (typeof parts[name] !== "string") throw new Error(`Nothing to put in <!--${name}-->.`);
     return parts[name];
   });
   return { html, parts };
+}
+
+export async function page() {
+  const bytes = moduleBytes();
+  const hex = bytes.toString("hex"); // smaller than base64 once compressed
+  const [view, script] = await Promise.all([
+    prerender(bytes),
+    bundle("src/shim.js", { define: { __WASM_HEX__: JSON.stringify(hex) } }),
+  ]);
+  const { html, parts } = await assemble({ view, script });
+  return { html, parts: { ...parts, wasm: hex, bytes } };
 }
 
 // Vercel compresses on the fly, with brotli or gzip at a level it does not

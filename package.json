@@ -2,7 +2,7 @@
   "name": "typematchup",
   "version": "1.1.0",
   "private": true,
-  "description": "Pokémon type matchup calculator - a static site whose whole app is one prerendered index.html, plus Pokémon search data.",
+  "description": "Pokémon type matchup calculator - hand-written WebAssembly in one prerendered index.html, plus Pokémon search data.",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.js",

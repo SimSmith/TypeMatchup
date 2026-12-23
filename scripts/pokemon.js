@@ -1,7 +1,14 @@
-// The search data, pokemon.json: every Pokémon and variant with its types, from
+// The search data, pokemon.txt: every Pokémon and variant with its types, from
 // the Pokémon Showdown dex (MIT) as packaged by @pkmn/dex. It is generated on
 // every build, so updating the Pokémon is a version bump of that dependency.
 import { Dex } from "@pkmn/dex";
+
+/** The types in the order the module (src/app.hex) numbers them. */
+export const TYPES = [
+  "Normal", "Fire", "Water", "Electric", "Grass", "Ice",
+  "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug",
+  "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy",
+];
 
 const REGIONS = { Alola: "Alolan", Galar: "Galarian", Hisui: "Hisuian", Paldea: "Paldean" };
 const SPECIES = { "Nidoran-F": "Nidoran♀", "Nidoran-M": "Nidoran♂" };
@@ -37,3 +44,29 @@ export function pokemonList() {
 }
 
 export const pokemonJSON = () => JSON.stringify(pokemonList());
+
+// The module's memory map gives the pack 64 KiB and room for 4096 entries.
+const PACK_BYTES = 0x10000, PACK_ENTRIES = 4096;
+
+/**
+ * pokemon.txt, the list as the module reads it, per Pokémon: a letter per type
+ * from "A" ("S" for no second type), the name's length in bytes as a
+ * character from " ", then the name. Printable text, so hosts compress it.
+ */
+export function pokemonPack() {
+  const letter = (type) => {
+    const i = type === undefined ? TYPES.length : TYPES.indexOf(type);
+    if (i < 0) throw new Error(`Unknown type ${type}`);
+    return String.fromCharCode(65 + i);
+  };
+  const rows = pokemonList();
+  const pack = rows.map(([name, first, second]) => {
+    const length = Buffer.byteLength(name);
+    if (length > 63) throw new Error(`${name} is too long for the pack`);
+    return letter(first) + letter(second) + String.fromCharCode(32 + length) + name;
+  }).join("");
+  if (rows.length > PACK_ENTRIES || Buffer.byteLength(pack) > PACK_BYTES) {
+    throw new Error(`The Pokémon list (${rows.length} entries) no longer fits the module's memory map.`);
+  }
+  return pack;
+}
